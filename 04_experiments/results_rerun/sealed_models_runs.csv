@@ -1,0 +1,10 @@
+model,seed,run,R4,R1,R2,R3,S1,S2,S3,ALT_WILDFIRE,cross_mean
+hybrid (final),42,within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle,0.8966,0.9014,0.7487,0.8174,0.7926,0.6207,0.6463,0.7871,0.7591
+hybrid (final),1,within_R4_hybrid-densenet121-concat_finetuned_seed1_mixstyle,0.9782,0.9551,0.8091,0.8737,0.8721,0.6673,0.8993,0.8712,0.8497
+hybrid (final),2,within_R4_hybrid-densenet121-concat_finetuned_seed2_mixstyle,0.959,0.9326,0.7918,0.887,0.8332,0.5974,0.6267,0.8381,0.7867
+vit_b16,42,within_R4_vit_b16_finetuned_seed42,0.9863,0.9455,0.7427,0.8666,0.7821,0.6753,0.5489,0.8328,0.7706
+vit_b16,1,within_R4_vit_b16_finetuned_seed1,0.9221,0.9032,0.7756,0.846,0.7978,0.7047,0.6655,0.7816,0.7821
+vit_b16,2,within_R4_vit_b16_finetuned_seed2,0.9382,0.9097,0.7676,0.8211,0.8232,0.6255,0.5363,0.8263,0.7585
+densenet121,42,within_R4_densenet121_finetuned_seed42,0.9341,0.9116,0.7596,0.8955,0.8452,0.6432,0.7886,0.752,0.7994
+densenet121,1,within_R4_densenet121_finetuned_seed1,0.9145,0.8838,0.7573,0.7514,0.8642,0.6352,0.815,0.7724,0.7828
+densenet121,2,within_R4_densenet121_finetuned_seed2,0.8987,0.8838,0.7621,0.8631,0.7874,0.5914,0.6236,0.7829,0.7563
