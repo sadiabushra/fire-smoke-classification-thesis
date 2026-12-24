@@ -1,0 +1,27 @@
+Run within_R4_vit_b16_finetuned_seed1 on GPU (Tesla T4), TensorFlow 2.22.0, Keras 3.15.1
+  train: 15067 images, 8181 fire_or_smoke, 6886 none
+  val: 3230 images, 1754 fire_or_smoke, 1476 none
+  test sets: R4 3230, R1 625, R2 14275, R3 3760, S1 226, S2 385, S3 1633, ALT_WILDFIRE 2696
+  model vit_b16: 85,800,194 weights, 85,800,194 of them learn
+  epoch 1/10: loss 0.1956, val acc 0.8663, val macro-F1 0.8662, 4.4 min
+  epoch 2/10: loss 0.0859, val acc 0.8601, val macro-F1 0.8601, 2.3 min
+  epoch 3/10: loss 0.0601, val acc 0.8734, val macro-F1 0.8734, 2.3 min
+  epoch 4/10: loss 0.0482, val acc 0.8644, val macro-F1 0.8643, 2.3 min
+  epoch 5/10: loss 0.0408, val acc 0.8653, val macro-F1 0.8653, 2.3 min
+  epoch 6/10: loss 0.0379, val acc 0.8551, val macro-F1 0.8548, 2.3 min
+  epoch 7/10: loss 0.0327, val acc 0.8672, val macro-F1 0.8670, 2.3 min
+  epoch 8/10: loss 0.0282, val acc 0.8570, val macro-F1 0.8569, 2.3 min
+  epoch 9/10: loss 0.0275, val acc 0.8715, val macro-F1 0.8715, 2.3 min
+  epoch 10/10: loss 0.0269, val acc 0.8659, val macro-F1 0.8659, 2.3 min
+  best epoch 3 (val macro-F1 0.8734); testing it
+TEST (first line = own test set, the others = cross-dataset):
+  R4              3230 images: acc 0.9238, macro-F1 0.9221, bal. acc 0.9179, precision 0.8859, recall 0.9869
+  R1               625 images: acc 0.9040, macro-F1 0.9032, bal. acc 0.9036, precision 0.8451, recall 0.9904
+  R2             14275 images: acc 0.7922, macro-F1 0.7756, bal. acc 0.7681, precision 0.7789, recall 0.9037
+  R3              3760 images: acc 0.8473, macro-F1 0.8460, bal. acc 0.8449, precision 0.8245, recall 0.8992
+  S1               226 images: acc 0.8097, macro-F1 0.7978, bal. acc 0.7991, precision 0.7346, recall 1.0000
+  S2               385 images: acc 0.7065, macro-F1 0.7047, bal. acc 0.7351, precision 0.5708, recall 0.8462
+  S3              1633 images: acc 0.6828, macro-F1 0.6655, bal. acc 0.7056, precision 0.8650, recall 0.6489
+  ALT_WILDFIRE    2696 images: acc 0.7826, macro-F1 0.7816, bal. acc 0.8082, precision 0.6560, recall 0.9214
+  speed: 6.488 ms/image in batches of 32, 15.023 ms for one image; training 25.1 min
+Results in /content/results_rerun/within_R4_vit_b16_finetuned_seed1
