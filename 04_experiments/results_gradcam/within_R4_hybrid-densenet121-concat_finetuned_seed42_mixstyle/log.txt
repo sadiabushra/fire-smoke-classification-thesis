@@ -1,0 +1,38 @@
+Grad-CAM of within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle (hybrid-densenet121-concat), TensorFlow 2.22.0, Keras 3.15.1
+  weights loaded from /content/drive/MyDrive/thesis_weights/final_hybrid/within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle/best.weights.h5
+  images: R4 3229, R2 14257, R3 3759, S3 1633, S2 385
+  check 1: step-by-step vs whole model, largest difference 7.45e-09
+  batch 1: 32 images, 0.6 min
+  batch 51: 1632 images, 1.1 min
+  batch 101: 3232 images, 1.6 min
+  batch 151: 4832 images, 2.1 min
+  batch 201: 6432 images, 2.6 min
+  batch 251: 8032 images, 3.1 min
+  batch 301: 9632 images, 3.6 min
+  batch 351: 11232 images, 4.1 min
+  batch 401: 12832 images, 4.6 min
+  batch 451: 14432 images, 5.1 min
+  batch 501: 16032 images, 5.6 min
+  batch 551: 17632 images, 6.1 min
+  batch 601: 19232 images, 6.6 min
+  batch 651: 20832 images, 7.1 min
+  batch 701: 22432 images, 7.6 min
+  check 2: vs saved predictions, mean difference 0.00014, largest 0.00787, 3 images change side of 0.5
+  scores written: 69789 rows (23263 images x 3 maps), 8.5 min
+  deletion check: 2385 images, 21465 rows
+  cnn_gradcam    R4: pointing 0.320, energy 0.415 (area 0.282), 1629 images
+  cnn_gradcam    R2: pointing 0.521, energy 0.495 (area 0.339), 6964 images
+  cnn_gradcam    R3: pointing 0.713, energy 0.715 (area 0.672), 1762 images
+  cnn_gradcam    S3: pointing 0.217, energy 0.128 (area 0.031), 927 images
+  cnn_gradcam    S2: pointing 0.156, energy 0.219 (area 0.118), 90 images
+  cnn_gradcampp  R4: pointing 0.328, energy 0.379 (area 0.278), 1724 images
+  cnn_gradcampp  R2: pointing 0.506, energy 0.423 (area 0.310), 8078 images
+  cnn_gradcampp  R3: pointing 0.692, energy 0.679 (area 0.641), 1864 images
+  cnn_gradcampp  S3: pointing 0.217, energy 0.097 (area 0.026), 1135 images
+  cnn_gradcampp  S2: pointing 0.154, energy 0.129 (area 0.086), 143 images
+  vit_gradcam    R4: pointing 0.177, energy 0.251 (area 0.278), 1724 images
+  vit_gradcam    R2: pointing 0.269, energy 0.318 (area 0.311), 8077 images
+  vit_gradcam    R3: pointing 0.641, energy 0.649 (area 0.642), 1862 images
+  vit_gradcam    S3: pointing 0.057, energy 0.026 (area 0.026), 1135 images
+  vit_gradcam    S2: pointing 0.056, energy 0.068 (area 0.087), 142 images
+Done in 23.5 min. Results in /content/results_gradcam/within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle

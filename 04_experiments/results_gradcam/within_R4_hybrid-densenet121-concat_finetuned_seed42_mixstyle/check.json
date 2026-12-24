@@ -1,0 +1,30 @@
+{
+  "run": "within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle",
+  "model": "hybrid-densenet121-concat",
+  "images": {
+    "R4": 3229,
+    "R2": 14257,
+    "R3": 3759,
+    "S3": 1633,
+    "S2": 385
+  },
+  "maps": [
+    "cnn_gradcam",
+    "cnn_gradcampp",
+    "vit_gradcam"
+  ],
+  "step_check_max_difference": 7.450580596923828e-09,
+  "prediction_check_mean_difference": 0.0001379203195635508,
+  "prediction_check_max_difference": 0.007866323051452628,
+  "prediction_flips": 3,
+  "weights_loaded": true,
+  "deletion_images": 2385,
+  "deletion_shares": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "minutes": 23.5,
+  "tensorflow": "2.22.0",
+  "keras": "3.15.1"
+}
