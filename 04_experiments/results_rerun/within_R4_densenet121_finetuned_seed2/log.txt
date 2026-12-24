@@ -1,0 +1,27 @@
+Run within_R4_densenet121_finetuned_seed2 on GPU (Tesla T4), TensorFlow 2.22.0, Keras 3.15.1
+  train: 15067 images, 8181 fire_or_smoke, 6886 none
+  val: 3230 images, 1754 fire_or_smoke, 1476 none
+  test sets: R4 3230, R1 625, R2 14275, R3 3760, S1 226, S2 385, S3 1633, ALT_WILDFIRE 2696
+  model densenet121: 7,039,554 weights, 6,955,906 of them learn
+  epoch 1/10: loss 0.2526, val acc 0.8486, val macro-F1 0.8486, 12.5 min
+  epoch 2/10: loss 0.1166, val acc 0.8272, val macro-F1 0.8270, 1.2 min
+  epoch 3/10: loss 0.0845, val acc 0.8149, val macro-F1 0.8122, 1.4 min
+  epoch 4/10: loss 0.0603, val acc 0.8226, val macro-F1 0.8223, 1.4 min
+  epoch 5/10: loss 0.0614, val acc 0.8235, val macro-F1 0.8235, 1.2 min
+  epoch 6/10: loss 0.0448, val acc 0.8514, val macro-F1 0.8514, 1.4 min
+  epoch 7/10: loss 0.0462, val acc 0.8635, val macro-F1 0.8634, 1.4 min
+  epoch 8/10: loss 0.0450, val acc 0.8579, val macro-F1 0.8578, 1.2 min
+  epoch 9/10: loss 0.0356, val acc 0.8310, val macro-F1 0.8306, 1.4 min
+  epoch 10/10: loss 0.0360, val acc 0.8173, val macro-F1 0.8158, 1.4 min
+  best epoch 7 (val macro-F1 0.8634); testing it
+TEST (first line = own test set, the others = cross-dataset):
+  R4              3230 images: acc 0.9009, macro-F1 0.8987, bal. acc 0.8949, precision 0.8677, recall 0.9647
+  R1               625 images: acc 0.8848, macro-F1 0.8838, bal. acc 0.8844, precision 0.8288, recall 0.9713
+  R2             14275 images: acc 0.7788, macro-F1 0.7621, bal. acc 0.7555, precision 0.7717, recall 0.8868
+  R3              3760 images: acc 0.8636, macro-F1 0.8631, bal. acc 0.8627, precision 0.8608, recall 0.8814
+  S1               226 images: acc 0.8009, macro-F1 0.7874, bal. acc 0.7897, precision 0.7256, recall 1.0000
+  S2               385 images: acc 0.5948, macro-F1 0.5914, bal. acc 0.6119, precision 0.4686, recall 0.6783
+  S3              1633 images: acc 0.6852, macro-F1 0.6236, bal. acc 0.6233, precision 0.7746, recall 0.7773
+  ALT_WILDFIRE    2696 images: acc 0.7852, macro-F1 0.7829, bal. acc 0.8031, precision 0.6686, recall 0.8821
+  speed: 3.194 ms/image in batches of 32, 28.242 ms for one image; training 24.3 min
+Results in /content/results_rerun/within_R4_densenet121_finetuned_seed2
