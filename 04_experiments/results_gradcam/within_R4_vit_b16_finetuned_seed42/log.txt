@@ -1,0 +1,28 @@
+Grad-CAM of within_R4_vit_b16_finetuned_seed42 (vit_b16), TensorFlow 2.22.0, Keras 3.15.1
+  weights loaded from /content/drive/MyDrive/thesis_weights/baselines/within_R4_vit_b16_finetuned_seed42/best.weights.h5
+  images: R4 3229, R2 14257, R3 3759, S3 1633, S2 385
+  check 1: step-by-step vs whole model, largest difference 3.73e-09
+  batch 1: 32 images, 0.4 min
+  batch 51: 1632 images, 0.8 min
+  batch 101: 3232 images, 1.2 min
+  batch 151: 4832 images, 1.6 min
+  batch 201: 6432 images, 2.0 min
+  batch 251: 8032 images, 2.4 min
+  batch 301: 9632 images, 2.8 min
+  batch 351: 11232 images, 3.2 min
+  batch 401: 12832 images, 3.6 min
+  batch 451: 14432 images, 4.0 min
+  batch 501: 16032 images, 4.4 min
+  batch 551: 17632 images, 4.8 min
+  batch 601: 19232 images, 5.2 min
+  batch 651: 20832 images, 5.6 min
+  batch 701: 22432 images, 6.0 min
+  check 2: vs saved predictions, mean difference 0.00018, largest 0.00872, 5 images change side of 0.5
+  scores written: 23263 rows (23263 images x 1 maps), 6.5 min
+  deletion check: 2385 images, 7155 rows
+  vit_gradcam    R4: pointing 0.439, energy 0.372 (area 0.278), 1724 images
+  vit_gradcam    R2: pointing 0.657, energy 0.488 (area 0.311), 8077 images
+  vit_gradcam    R3: pointing 0.773, energy 0.686 (area 0.641), 1864 images
+  vit_gradcam    S3: pointing 0.176, energy 0.080 (area 0.026), 1135 images
+  vit_gradcam    S2: pointing 0.308, energy 0.160 (area 0.086), 143 images
+Done in 10.8 min. Results in /content/results_gradcam/within_R4_vit_b16_finetuned_seed42

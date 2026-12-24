@@ -1,0 +1,28 @@
+{
+  "run": "within_R4_vit_b16_finetuned_seed42",
+  "model": "vit_b16",
+  "images": {
+    "R4": 3229,
+    "R2": 14257,
+    "R3": 3759,
+    "S3": 1633,
+    "S2": 385
+  },
+  "maps": [
+    "vit_gradcam"
+  ],
+  "step_check_max_difference": 3.725290298461914e-09,
+  "prediction_check_mean_difference": 0.00017631455838057749,
+  "prediction_check_max_difference": 0.008721139378547682,
+  "prediction_flips": 5,
+  "weights_loaded": true,
+  "deletion_images": 2385,
+  "deletion_shares": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "minutes": 10.8,
+  "tensorflow": "2.22.0",
+  "keras": "3.15.1"
+}
