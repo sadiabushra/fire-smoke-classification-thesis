@@ -1,0 +1,28 @@
+Run within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle on GPU (Tesla T4), TensorFlow 2.21.0, Keras 3.13.2
+  train: 15067 images, 8181 fire_or_smoke, 6886 none
+  val: 3230 images, 1754 fire_or_smoke, 1476 none
+  test sets: R4 3230, R1 625, R2 14275, R3 3760, S1 226, S2 385, S3 1633, ALT_WILDFIRE 2696
+  model hybrid-densenet121-concat + MixStyle: 92,839,746 weights, 92,672,450 of them learn
+  XLA off for this run (MixStyle); batches of 32, gradients added over 2 batches (= one update per 64 images)
+  epoch 1/10: loss 0.2679, val acc 0.8666, val macro-F1 0.8665, 10.5 min
+  epoch 2/10: loss 0.1680, val acc 0.8455, val macro-F1 0.8453, 8.4 min
+  epoch 3/10: loss 0.1359, val acc 0.8687, val macro-F1 0.8686, 8.4 min
+  epoch 4/10: loss 0.1229, val acc 0.8498, val macro-F1 0.8498, 8.4 min
+  epoch 5/10: loss 0.1078, val acc 0.8700, val macro-F1 0.8699, 8.4 min
+  epoch 6/10: loss 0.1128, val acc 0.8647, val macro-F1 0.8645, 8.3 min
+  epoch 7/10: loss 0.0978, val acc 0.8601, val macro-F1 0.8599, 8.3 min
+  epoch 8/10: loss 0.0893, val acc 0.8458, val macro-F1 0.8457, 8.3 min
+  epoch 9/10: loss 0.0869, val acc 0.8709, val macro-F1 0.8709, 8.3 min
+  epoch 10/10: loss 0.0910, val acc 0.8632, val macro-F1 0.8630, 8.5 min
+  best epoch 9 (val macro-F1 0.8709); testing it
+TEST (first line = own test set, the others = cross-dataset):
+  R4              3230 images: acc 0.8997, macro-F1 0.8966, bal. acc 0.8913, precision 0.8508, recall 0.9886
+  R1               625 images: acc 0.9024, macro-F1 0.9014, bal. acc 0.9019, precision 0.8373, recall 1.0000
+  R2             14275 images: acc 0.7710, macro-F1 0.7487, bal. acc 0.7415, precision 0.7539, recall 0.9073
+  R3              3760 images: acc 0.8199, macro-F1 0.8174, bal. acc 0.8162, precision 0.7872, recall 0.8982
+  S1               226 images: acc 0.8053, macro-F1 0.7926, bal. acc 0.7944, precision 0.7301, recall 1.0000
+  S2               385 images: acc 0.6208, macro-F1 0.6207, bal. acc 0.6597, precision 0.4936, recall 0.8112
+  S3              1633 images: acc 0.7808, macro-F1 0.6463, bal. acc 0.6355, precision 0.7632, recall 0.9965
+  ALT_WILDFIRE    2696 images: acc 0.7878, macro-F1 0.7871, bal. acc 0.8160, precision 0.6579, recall 0.9406
+  speed: 10.242 ms/image in batches of 32; training 85.9 min
+Results in /content/results_final/within_R4_hybrid-densenet121-concat_finetuned_seed42_mixstyle
