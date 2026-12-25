@@ -1,0 +1,33 @@
+Grad-CAM of within_R4_densenet121_finetuned_seed2 (densenet121), TensorFlow 2.22.0, Keras 3.15.1
+  weights loaded from /content/drive/MyDrive/thesis_weights/baselines/within_R4_densenet121_finetuned_seed2/best.weights.h5
+  images: R4 3229, R2 14257, R3 3759, S3 1633, S2 385
+  check 1: step-by-step vs whole model, largest difference 1.49e-08
+  batch 1: 32 images, 0.6 min
+  batch 51: 1632 images, 0.7 min
+  batch 101: 3232 images, 0.9 min
+  batch 151: 4832 images, 1.0 min
+  batch 201: 6432 images, 1.1 min
+  batch 251: 8032 images, 1.2 min
+  batch 301: 9632 images, 1.4 min
+  batch 351: 11232 images, 1.5 min
+  batch 401: 12832 images, 1.6 min
+  batch 451: 14432 images, 1.7 min
+  batch 501: 16032 images, 1.9 min
+  batch 551: 17632 images, 2.0 min
+  batch 601: 19232 images, 2.1 min
+  batch 651: 20832 images, 2.2 min
+  batch 701: 22432 images, 2.4 min
+  check 2: vs saved predictions, mean difference 0.00035, largest 0.01671, 9 images change side of 0.5
+  scores written: 46526 rows (23263 images x 2 maps), 2.9 min
+  deletion check: 2385 images, 14310 rows
+  cnn_gradcam    R4: pointing 0.632, energy 0.438 (area 0.278), 1721 images
+  cnn_gradcam    R2: pointing 0.723, energy 0.477 (area 0.311), 8057 images
+  cnn_gradcam    R3: pointing 0.722, energy 0.697 (area 0.642), 1863 images
+  cnn_gradcam    S3: pointing 0.264, energy 0.076 (area 0.026), 1135 images
+  cnn_gradcam    S2: pointing 0.220, energy 0.150 (area 0.087), 141 images
+  cnn_gradcampp  R4: pointing 0.649, energy 0.377 (area 0.278), 1724 images
+  cnn_gradcampp  R2: pointing 0.731, energy 0.414 (area 0.310), 8078 images
+  cnn_gradcampp  R3: pointing 0.725, energy 0.680 (area 0.641), 1864 images
+  cnn_gradcampp  S3: pointing 0.371, energy 0.065 (area 0.026), 1135 images
+  cnn_gradcampp  S2: pointing 0.322, energy 0.123 (area 0.086), 143 images
+Done in 6.7 min. Results in /content/results_gradcam/within_R4_densenet121_finetuned_seed2
