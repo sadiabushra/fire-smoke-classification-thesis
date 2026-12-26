@@ -1,0 +1,10 @@
+model,seed,images,false_alarms_in_big_no_fire_cluster,false_alarm_rate_in_cluster,false_alarm_rate_other_no_fire,macro_f1_all,images_without_big_clusters,macro_f1_without_big_clusters
+hybrid,42,3230,266,0.3746,0.0496,0.8966,1882,0.968
+hybrid,1,3230,0,0.0,0.0313,0.9782,1882,0.9616
+hybrid,2,3230,57,0.0803,0.0587,0.959,1882,0.9591
+vit,42,3230,5,0.007,0.0313,0.9863,1882,0.9801
+vit,1,3230,183,0.2577,0.0522,0.9221,1882,0.9652
+vit,2,3230,149,0.2099,0.0379,0.9382,1882,0.9741
+densenet,42,3230,137,0.193,0.0209,0.9341,1882,0.9672
+densenet,1,3230,212,0.2986,0.03,0.9145,1882,0.972
+densenet,2,3230,235,0.331,0.03,0.8987,1882,0.9654
