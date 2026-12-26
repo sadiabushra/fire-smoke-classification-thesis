@@ -4,9 +4,13 @@ Gives, for every test set and the R4 validation part, the two largest clusters
 and the share of images in clusters of 50 or more; lists the largest clusters
 of the R4 validation and test parts; and, for the nine kept R4 models, the false
 alarm rate inside the largest no-fire test cluster and the R4 test macro-F1 with
-and without the two largest test clusters. Draws a contact sheet of random
-frames from those clusters. Writes r4_cluster_sets.csv, r4_cluster_models.csv
-and figures/r4_large_clusters.jpg. CPU only.
+and without the two largest test clusters. Does the same for R3: its clusters of
+50 or more with their classes and accuracy range over the nine models, and the
+R3 macro-F1 and cross-dataset mean with and without those clusters. Draws a
+contact sheet of random frames from the largest clusters of each set. Writes
+r4_cluster_sets.csv, r4_cluster_models.csv, r3_clusters.csv,
+r3_cluster_models.csv, figures/r4_large_clusters.jpg and
+figures/r3_large_clusters.jpg. CPU only.
 
 Usage:
     python 04_experiments/src/check_r4_clusters.py [--splits SPLITS_CSV] [--data UPLOAD_FOLDER] [--results RESULTS_FOLDER]
@@ -86,6 +90,43 @@ def model_table(splits, results, no_fire_cluster, big_clusters):
     return pd.DataFrame(rows)
 
 
+def r3_tables(splits, results):
+    """Large R3 test clusters and the R3 / cross-dataset scores of the nine runs with and without them."""
+    r3 = set_rows(splits, "R3")
+    sizes = r3.groupby("cluster_id").size().sort_values(ascending=False)
+    big = list(sizes[sizes >= BIG].index)
+    cluster_of = splits[["image", "cluster_id"]]
+    accuracy = {c: [] for c in big}
+    rows = []
+    for model, pattern in MODELS.items():
+        for seed in SEEDS:
+            folder = Path(results) / pattern.format(seed=seed)
+            p = pd.read_csv(folder / "predictions.csv")
+            p = p[p.test_dataset == "R3"].merge(cluster_of, on="image")
+            said_fire = (p.fire_probability >= 0.5).astype(int)
+            for c in big:
+                inside = p.cluster_id == c
+                accuracy[c].append((said_fire[inside] == p.label[inside]).mean())
+            top2 = ~p.cluster_id.isin(big[:2])
+            small = ~p.cluster_id.isin(big)
+            r3_all = f1_score(p.label, said_fire, average="macro")
+            r3_small = f1_score(p.label[small], said_fire[small], average="macro")
+            stored = pd.read_json(folder / "test_metrics.json", typ="series")["test"]
+            others = [stored[name]["macro_f1"] for name in SETS if name not in ("R4", "R3")]
+            rows.append({"model": model, "seed": seed, "images": len(p),
+                         "r3_macro_f1_all": r3_all,
+                         "r3_macro_f1_without_two_largest": f1_score(p.label[top2], said_fire[top2], average="macro"),
+                         "images_in_small_clusters": int(small.sum()),
+                         "r3_macro_f1_without_large_clusters": r3_small,
+                         "cross_mean_all": np.mean(others + [r3_all]),
+                         "cross_mean_r3_without_large_clusters": np.mean(others + [r3_small])})
+    clusters = pd.DataFrame([{"cluster_id": c, "images": int(sizes[c]), "share": sizes[c] / len(r3),
+                              "classes": r3[r3.cluster_id == c].l4.value_counts().to_dict(),
+                              "accuracy_lowest_run": min(accuracy[c]), "accuracy_highest_run": max(accuracy[c])}
+                             for c in big])
+    return clusters, pd.DataFrame(rows), r3
+
+
 def contact_sheet(splits, data, rows, path):
     """rows: list of (label, image paths)."""
     rng = np.random.default_rng(SHEET_SEED)
@@ -148,8 +189,32 @@ def main():
         part = r4[r4.cluster_id == c]
         sheet_rows.append((f"test {c}\n{len(part)} images", part.image))
     contact_sheet(splits, options.data, sheet_rows, results / "figures" / "r4_large_clusters.jpg")
-    print(f"\nWritten: {results / 'r4_cluster_sets.csv'}, {results / 'r4_cluster_models.csv'}, "
-          f"{results / 'figures' / 'r4_large_clusters.jpg'}")
+
+    r3_clusters, r3_models, r3 = r3_tables(splits, results)
+    r3_clusters.round(4).to_csv(results / "r3_clusters.csv", index=False)
+    r3_models.round(4).to_csv(results / "r3_cluster_models.csv", index=False)
+    print(f"\nR3 test part: {len(r3_clusters)} clusters of {BIG}+ images hold "
+          f"{r3_clusters.images.sum()} of {len(r3)} images ({r3_clusters.images.sum() / len(r3):.0%})")
+    for r in r3_clusters.itertuples():
+        print(f"  {r.cluster_id}: {r.images:4d} ({r.share:.0%})  {r.classes}  accuracy of the nine runs "
+              f"{r.accuracy_lowest_run:.2f}-{r.accuracy_highest_run:.2f}")
+    print("\nR3 macro-F1, mean (lowest-highest seed): all | without the two largest | without all large clusters"
+          " ;  cross-dataset mean: all | with R3 without large clusters")
+    columns = ["r3_macro_f1_all", "r3_macro_f1_without_two_largest", "r3_macro_f1_without_large_clusters",
+               "cross_mean_all", "cross_mean_r3_without_large_clusters"]
+    for model in MODELS:
+        part = r3_models[r3_models.model == model]
+        text = [f"{part[c].mean():.3f} ({part[c].min():.3f}-{part[c].max():.3f})" for c in columns]
+        print(f"  {model:8s} {' | '.join(text[:3])} ;  {' | '.join(text[3:])}")
+    r3_only = r3.copy()
+    sheet_rows = []
+    for r in r3_clusters.head(FRAMES_PER_ROW).itertuples():
+        part = r3_only[r3_only.cluster_id == r.cluster_id]
+        classes = ", ".join(f"{k} {v}" for k, v in r.classes.items())
+        sheet_rows.append((f"R3 {r.cluster_id}\n{r.images} images\n{classes}", part.image))
+    contact_sheet(splits, options.data, sheet_rows, results / "figures" / "r3_large_clusters.jpg")
+    print(f"\nWritten in {results}: r4_cluster_sets.csv, r4_cluster_models.csv, r3_clusters.csv, "
+          f"r3_cluster_models.csv, figures/r4_large_clusters.jpg, figures/r3_large_clusters.jpg")
 
 
 if __name__ == "__main__":
