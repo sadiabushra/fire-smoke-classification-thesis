@@ -1,0 +1,12 @@
+Validation predictions of within_R4_densenet121_finetuned_seed2 (densenet121), mixed_float16, TensorFlow 2.22.0, Keras 3.15.1
+  weights loaded from /content/drive/MyDrive/thesis_weights/baselines/within_R4_densenet121_finetuned_seed2/best.weights.h5
+  val: 3230 images (1754 fire_or_smoke), 2.8 min
+  test: 3230 images (1754 fire_or_smoke), 2.9 min
+  check 1: validation macro-F1 0.86344, saved for the kept epoch 7: 0.86344
+  check 2: test vs saved predictions, mean difference 0.00006, largest 0.00144, 0 images change side of 0.5
+  val: macro-F1 0.8634 (3230 images), without clusters of 500+ images 0.947 (2050 images)
+    cluster 63596: 1180 images (449 fire_or_smoke), accuracy 0.712, false alarm rate 0.033, recall 0.296
+  test: macro-F1 0.8987 (3230 images), without clusters of 500+ images 0.965 (1882 images)
+    cluster 69968: 710 images (0 fire_or_smoke), accuracy 0.669, false alarm rate 0.331, recall n/a
+    cluster 70198: 638 images (638 fire_or_smoke), accuracy 0.966, false alarm rate n/a, recall 0.966
+Done in 3.0 min. Results in /content/results_validation/within_R4_densenet121_finetuned_seed2
