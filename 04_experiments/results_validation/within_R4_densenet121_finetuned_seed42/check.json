@@ -1,0 +1,63 @@
+{
+  "run": "within_R4_densenet121_finetuned_seed42",
+  "model": "densenet121",
+  "policy": "mixed_float16",
+  "images": {
+    "val": 3230,
+    "test": 3230
+  },
+  "weights_loaded": true,
+  "quick": false,
+  "val_macro_f1": 0.8692483309032308,
+  "saved_best_val_macro_f1": 0.8692483309032308,
+  "best_epoch": 10,
+  "test_check_mean_difference": 4.72187006981339e-05,
+  "test_check_max_difference": 0.0018967822265625323,
+  "test_flips": 0,
+  "big_cluster_size": 500,
+  "summary": {
+    "val": {
+      "images": 3230,
+      "macro_f1": 0.8692483309032308,
+      "images_without_big_clusters": 2050,
+      "macro_f1_without_big_clusters": 0.955993474154216,
+      "big_clusters": [
+        {
+          "cluster": "63596",
+          "images": 1180,
+          "fire_images": 449,
+          "accuracy": 0.7135593220338983,
+          "false_alarm_rate": 0.11764705882352941,
+          "recall": 0.43875278396436523
+        }
+      ]
+    },
+    "test": {
+      "images": 3230,
+      "macro_f1": 0.9341009988901221,
+      "images_without_big_clusters": 1882,
+      "macro_f1_without_big_clusters": 0.9671576155242216,
+      "big_clusters": [
+        {
+          "cluster": "69968",
+          "images": 710,
+          "fire_images": 0,
+          "accuracy": 0.8070422535211268,
+          "false_alarm_rate": 0.19295774647887323,
+          "recall": null
+        },
+        {
+          "cluster": "70198",
+          "images": 638,
+          "fire_images": 638,
+          "accuracy": 0.9796238244514106,
+          "false_alarm_rate": null,
+          "recall": 0.9796238244514106
+        }
+      ]
+    }
+  },
+  "minutes": 2.1,
+  "tensorflow": "2.22.0",
+  "keras": "3.15.1"
+}
