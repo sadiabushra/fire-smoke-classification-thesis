@@ -1,0 +1,12 @@
+Validation predictions of within_R4_vit_b16_finetuned_seed2 (vit_b16), mixed_float16, TensorFlow 2.22.0, Keras 3.15.1
+  weights loaded from /content/drive/MyDrive/thesis_weights/baselines/within_R4_vit_b16_finetuned_seed2/best.weights.h5
+  val: 3230 images (1754 fire_or_smoke), 1.0 min
+  test: 3230 images (1754 fire_or_smoke), 1.1 min
+  check 1: validation macro-F1 0.87810, saved for the kept epoch 8: 0.87810
+  check 2: test vs saved predictions, mean difference 0.00007, largest 0.00502, 0 images change side of 0.5
+  val: macro-F1 0.8781 (3230 images), without clusters of 500+ images 0.969 (2050 images)
+    cluster 63596: 1180 images (449 fire_or_smoke), accuracy 0.717, false alarm rate 0.134, recall 0.474
+  test: macro-F1 0.9382 (3230 images), without clusters of 500+ images 0.974 (1882 images)
+    cluster 69968: 710 images (0 fire_or_smoke), accuracy 0.790, false alarm rate 0.210, recall n/a
+    cluster 70198: 638 images (638 fire_or_smoke), accuracy 1.000, false alarm rate n/a, recall 1.000
+Done in 1.2 min. Results in /content/results_validation/within_R4_vit_b16_finetuned_seed2
