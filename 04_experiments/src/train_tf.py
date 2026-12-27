@@ -7,8 +7,13 @@ and, without retraining, on every other dataset (leak-free by cluster). Reports
 accuracy, balanced accuracy, macro-F1, precision, recall, AUC, confusion
 matrices, speed and size, and saves every prediction.
 
+Multi-dataset training: with --fold (ref_to_shift, lodo_R1 ... lodo_R4) the
+training and validation images come from that fold file instead of one dataset;
+testing uses the same leak-free rule, and the share of each dataset in the
+training images is logged and saved.
+
 Usage:
-    python 04_experiments/src/train_tf.py --data UPLOAD_FOLDER --dataset ID
+    python 04_experiments/src/train_tf.py --data UPLOAD_FOLDER (--dataset ID | --fold NAME)
         [--model NAME] [--freeze] [--epochs N] [--batch-size N] [--lr LR]
         [--augment none|standard|strong] [--tag TEXT] [--quick]
 """
@@ -42,6 +47,8 @@ VIT_IMAGE_SIZE = 224
 TRAIN_DATASETS = ["R1", "R2", "R3", "R4"]
 TEST_ONLY_DATASETS = ["S1", "S2", "S3", "ALT_WILDFIRE"]
 
+FOLDS = ["ref_to_shift", "lodo_R1", "lodo_R2", "lodo_R3", "lodo_R4"]
+
 LR_FROZEN = 1e-3
 LR_FINETUNED = {"vit_b16": 3e-5}
 LR_FINETUNED_DEFAULT = 1e-4
@@ -63,7 +70,9 @@ SPEED_REPEATS = 10
 def read_options():
     parser = argparse.ArgumentParser(description="Train one fire/no-fire classifier and test it on every dataset.")
     parser.add_argument("--data", required=True, help="the unzipped upload folder (has images/ and splits/)")
-    parser.add_argument("--dataset", required=True, choices=TRAIN_DATASETS, help="the dataset to train on")
+    parser.add_argument("--dataset", default="", choices=TRAIN_DATASETS, help="the dataset to train on")
+    parser.add_argument("--fold", default="", choices=FOLDS,
+                        help="multi-dataset training on a fold file instead of one dataset")
     parser.add_argument("--model", default="resnet50", choices=MODEL_NAMES)
     parser.add_argument("--freeze", action="store_true", help="train only the new last layer")
     parser.add_argument("--epochs", type=int, default=10)
@@ -82,6 +91,8 @@ def read_options():
                         help=f"CPU test: {QUICK_TRAIN}/{QUICK_VAL}/{QUICK_TEST} images, "
                              f"{QUICK_EPOCHS} epochs, {QUICK_IMAGE_SIZE} px")
     options = parser.parse_args()
+    if bool(options.dataset) == bool(options.fold):
+        parser.error("give either --dataset or --fold")
 
     if options.quick:
         options.epochs = QUICK_EPOCHS
@@ -146,6 +157,55 @@ def choose_images(rows, options):
         if not parts[name]:
             sys.exit(f"The {name} part of {source} is empty. Check the split file.")
     return parts, test_sets
+
+
+def choose_fold_images(data_folder, options):
+    """Multi-dataset training: return (parts, test_sets) like choose_images, for a fold.  parts     = {"train": rows, "val": rows} of all training datasets of the fold test_sets = the test part of every training dataset first, then every other dataset"""
+    path = Path(data_folder) / "splits" / f"{options.fold}.csv"
+    parts = {"train": [], "val": []}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["role"] in parts:
+                parts[row["role"]].append({"image": row["image"], "dataset": row["dataset"],
+                                           "cluster": row["cluster_id"], "split": row["role"],
+                                           "label": LABELS[row["l2"]]})
+    sources = [d for d in TRAIN_DATASETS if any(r["dataset"] == d for r in parts["train"])]
+    used_clusters = set(r["cluster"] for r in parts["train"] + parts["val"])
+
+    rows = read_rows(data_folder)
+    test_sets = {}
+    for target in sources + [d for d in TRAIN_DATASETS + TEST_ONLY_DATASETS if d not in sources]:
+        chosen = []
+        for row in rows:
+            if row["dataset"] != target:
+                continue
+            if target in TRAIN_DATASETS and row["split"] != "test":
+                continue
+            if row["cluster"] in used_clusters:
+                continue
+            chosen.append(row)
+        if chosen:
+            test_sets[target] = chosen
+
+    if options.quick:
+        rng = random.Random(options.seed)
+        for name, size in (("train", QUICK_TRAIN), ("val", QUICK_VAL)):
+            rng.shuffle(parts[name])
+            parts[name] = parts[name][:size]
+        for target in test_sets:
+            rng.shuffle(test_sets[target])
+            test_sets[target] = test_sets[target][:QUICK_TEST]
+
+    for name in parts:
+        if not parts[name]:
+            sys.exit(f"The {name} part of fold {options.fold} is empty. Check the fold file.")
+    return parts, test_sets
+
+
+def source_shares(rows):
+    """Number and share of the images of each dataset, e.g. {"R2": [62189, 0.637], ...}."""
+    counts = Counter(r["dataset"] for r in rows)
+    return {d: [n, round(n / len(rows), 4)] for d, n in sorted(counts.items())}
 
 
 def scale_for_model(model_name):
@@ -360,7 +420,8 @@ def measure_speed(model, size):
 def run_name(options):
     """Folder name that says what the run was, e.g. within_R1_resnet50_frozen_seed42."""
     mode = "frozen" if options.freeze else "finetuned"
-    name = f"within_{options.dataset}_{options.model}_{mode}_seed{options.seed}{options.tag}"
+    source = f"fold_{options.fold}" if options.fold else f"within_{options.dataset}"
+    name = f"{source}_{options.model}_{mode}_seed{options.seed}{options.tag}"
     if options.quick:
         name += "_QUICK"
     return name
@@ -414,10 +475,16 @@ def main():
     log = Log(out_folder / "log.txt")
     log(f"Run {out_folder.name} on {device}, TensorFlow {tf.__version__}, Keras {keras.__version__}")
 
-    parts, test_sets = choose_images(read_rows(options.data), options)
+    if options.fold:
+        parts, test_sets = choose_fold_images(options.data, options)
+    else:
+        parts, test_sets = choose_images(read_rows(options.data), options)
     for name, rows in parts.items():
         fire = sum(r["label"] for r in rows)
         log(f"  {name}: {len(rows)} images, {fire} fire_or_smoke, {len(rows) - fire} none")
+    if options.fold:
+        shares = source_shares(parts["train"])
+        log("  training images per dataset: " + ", ".join(f"{d} {n} ({s:.1%})" for d, (n, s) in shares.items()))
     log("  test sets: " + ", ".join(f"{d} {len(rows)}" for d, rows in test_sets.items()))
 
     settings = vars(options).copy()
@@ -425,6 +492,9 @@ def main():
                      "keras": keras.__version__,
                      "images": {name: len(rows) for name, rows in parts.items()},
                      "test_images": {d: len(rows) for d, rows in test_sets.items()}})
+    if options.fold:
+        settings["train_images_per_dataset"] = shares
+        settings["val_images_per_dataset"] = source_shares(parts["val"])
     write_json(out_folder / "settings.json", settings)
 
     model = make_model(options.model, options.image_size, options.freeze)
@@ -471,7 +541,7 @@ def main():
         clean_copy.save_weights(out_folder / "best.weights.h5")
         del clean_copy
 
-    results = {"train_dataset": options.dataset, "model": options.model,
+    results = {"train_dataset": options.fold or options.dataset, "model": options.model,
                "mode": "frozen" if options.freeze else "finetuned",
                "best_epoch": best_epoch, "best_val_macro_f1": best_score,
                "train_minutes": round(train_minutes, 2), "test": {}}
@@ -492,7 +562,10 @@ def main():
         writer.writerow(["test_dataset", "image", "label", "fire_probability"])
         writer.writerows(prediction_rows)
 
-    log("TEST (first line = own test set, the others = cross-dataset):")
+    if options.fold:
+        log(f"TEST (first {len(shares)} lines = test parts of the training datasets, the others = new datasets):")
+    else:
+        log("TEST (first line = own test set, the others = cross-dataset):")
     for target, s in results["test"].items():
         log(f"  {target:13s} {s['images']:6d} images: acc {s['accuracy']:.4f}, "
             f"macro-F1 {s['macro_f1']:.4f}, bal. acc {short(s['balanced_accuracy'])}, "

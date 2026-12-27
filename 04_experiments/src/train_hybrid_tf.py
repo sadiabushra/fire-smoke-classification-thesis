@@ -6,13 +6,14 @@ concatenation (--fusion concat) or by one transformer block over both feature se
 Branch dropout switches off one branch for a share of the training images.
 Optional MixStyle in the early CNN layers (--mixstyle) and copy-paste synthetic
 training images (--synthetic). Uses the data, test sets and scores of train_tf.py
-and writes the same result files.
+(also --fold for multi-dataset training) and writes the same result files.
+With --checkpoint-dir, a checkpoint is saved after every epoch and the run resumes from it.
 
 Usage:
-    python 04_experiments/src/train_hybrid_tf.py --data UPLOAD_FOLDER --dataset ID
+    python 04_experiments/src/train_hybrid_tf.py --data UPLOAD_FOLDER (--dataset ID | --fold NAME)
         [--cnn densenet121|mobilenet_v2] [--fusion concat|transformer] [--mixstyle] [--synthetic FOLDER]
         [--synthetic-share S] [--branch-dropout R] [--freeze] [--epochs N] [--batch-size N]
-        [--seed N] [--quick]
+        [--seed N] [--checkpoint-dir FOLDER] [--quick]
 """
 
 import argparse
@@ -64,7 +65,9 @@ MIXSTYLE_ACCUMULATE = 2
 def read_options():
     parser = argparse.ArgumentParser(description="Train the hybrid CNN + ViT model and test it on every dataset.")
     parser.add_argument("--data", required=True, help="the unzipped upload folder (has images/ and splits/)")
-    parser.add_argument("--dataset", required=True, choices=base.TRAIN_DATASETS, help="the dataset to train on")
+    parser.add_argument("--dataset", default="", choices=base.TRAIN_DATASETS, help="the dataset to train on")
+    parser.add_argument("--fold", default="", choices=base.FOLDS,
+                        help="multi-dataset training on a fold file instead of one dataset (see train_tf.py)")
     parser.add_argument("--fusion", default="concat", choices=FUSIONS)
     parser.add_argument("--cnn", default="densenet121", choices=CNNS, help="the CNN branch")
     parser.add_argument("--mixstyle", action="store_true", help="MixStyle in the early CNN layers")
@@ -89,6 +92,8 @@ def read_options():
     parser.add_argument("--stop-after-epoch", type=int, default=0,
                         help="for testing the resume: stop after this epoch as if Colab disconnected")
     options = parser.parse_args()
+    if bool(options.dataset) == bool(options.fold):
+        parser.error("give either --dataset or --fold")
 
     options.model = f"hybrid-{options.cnn}-{options.fusion}"
     options.image_size = IMAGE_SIZE
@@ -327,7 +332,8 @@ def load_checkpoint(folder, model):
 
 def run_name(options):
     mode = "frozen" if options.freeze else "finetuned"
-    name = f"within_{options.dataset}_{options.model}_{mode}_seed{options.seed}"
+    source = f"fold_{options.fold}" if options.fold else f"within_{options.dataset}"
+    name = f"{source}_{options.model}_{mode}_seed{options.seed}"
     if options.mixstyle:
         name += "_mixstyle"
     if options.synthetic:
@@ -350,13 +356,19 @@ def main():
     log = AppendLog(out_folder / "log.txt") if resuming else base.Log(out_folder / "log.txt")
     log(f"Run {out_folder.name} on {device}, TensorFlow {tf.__version__}, Keras {keras.__version__}")
 
-    parts, test_sets = base.choose_images(base.read_rows(options.data), options)
+    if options.fold:
+        parts, test_sets = base.choose_fold_images(options.data, options)
+    else:
+        parts, test_sets = base.choose_images(base.read_rows(options.data), options)
     synthetic_added, synthetic_removed = 0, 0
     if options.synthetic:
         synthetic_added, synthetic_removed = add_synthetic(parts, test_sets, options, log)
     for name, rows in parts.items():
         fire = sum(r["label"] for r in rows)
         log(f"  {name}: {len(rows)} images, {fire} fire_or_smoke, {len(rows) - fire} none")
+    if options.fold:
+        shares = base.source_shares(parts["train"])
+        log("  training images per dataset: " + ", ".join(f"{d} {n} ({s:.1%})" for d, (n, s) in shares.items()))
     log("  test sets: " + ", ".join(f"{d} {len(rows)}" for d, rows in test_sets.items()))
 
     settings = vars(options).copy()
@@ -365,6 +377,9 @@ def main():
                      "synthetic_test_images_removed": synthetic_removed,
                      "images": {name: len(rows) for name, rows in parts.items()},
                      "test_images": {d: len(rows) for d, rows in test_sets.items()}})
+    if options.fold:
+        settings["train_images_per_dataset"] = shares
+        settings["val_images_per_dataset"] = base.source_shares(parts["val"])
     base.write_json(out_folder / "settings.json", settings)
 
     model = make_hybrid(options)
@@ -429,7 +444,7 @@ def main():
     if not options.no_save:
         model.save_weights(out_folder / "best.weights.h5")
 
-    results = {"train_dataset": options.dataset, "model": options.model, "cnn": options.cnn,
+    results = {"train_dataset": options.fold or options.dataset, "model": options.model, "cnn": options.cnn,
                "fusion": options.fusion,
                "mixstyle": options.mixstyle, "synthetic": bool(options.synthetic),
                "xla": not options.mixstyle,
@@ -454,7 +469,10 @@ def main():
         writer.writerow(["test_dataset", "image", "label", "fire_probability"])
         writer.writerows(prediction_rows)
 
-    log("TEST (first line = own test set, the others = cross-dataset):")
+    if options.fold:
+        log(f"TEST (first {len(shares)} lines = test parts of the training datasets, the others = new datasets):")
+    else:
+        log("TEST (first line = own test set, the others = cross-dataset):")
     for target, s in results["test"].items():
         log(f"  {target:13s} {s['images']:6d} images: acc {s['accuracy']:.4f}, "
             f"macro-F1 {s['macro_f1']:.4f}, bal. acc {base.short(s['balanced_accuracy'])}, "
