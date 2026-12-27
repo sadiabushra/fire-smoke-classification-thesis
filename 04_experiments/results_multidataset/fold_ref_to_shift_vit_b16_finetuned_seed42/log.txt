@@ -1,0 +1,28 @@
+Run fold_ref_to_shift_vit_b16_finetuned_seed42 on GPU (Tesla T4), TensorFlow 2.22.0, Keras 3.15.1
+  train: 97677 images, 53721 fire_or_smoke, 43956 none
+  val: 21040 images, 11608 fire_or_smoke, 9432 none
+  training images per dataset: R1 2907 (3.0%), R2 62189 (63.7%), R3 17542 (18.0%), R4 15039 (15.4%)
+  test sets: R1 625, R2 14275, R3 3760, R4 3230, S1 226, S2 399, S3 1633, ALT_WILDFIRE 2698
+  model vit_b16: 85,800,194 weights, 85,800,194 of them learn
+  epoch 1/10: loss 0.0995, val acc 0.9605, val macro-F1 0.9602, 18.8 min
+  epoch 2/10: loss 0.0496, val acc 0.9608, val macro-F1 0.9606, 17.0 min
+  epoch 3/10: loss 0.0369, val acc 0.9539, val macro-F1 0.9535, 16.9 min
+  epoch 4/10: loss 0.0318, val acc 0.9568, val macro-F1 0.9565, 17.0 min
+  epoch 5/10: loss 0.0272, val acc 0.9553, val macro-F1 0.9549, 16.7 min
+  epoch 6/10: loss 0.0241, val acc 0.9535, val macro-F1 0.9530, 16.6 min
+  epoch 7/10: loss 0.0217, val acc 0.9564, val macro-F1 0.9560, 16.7 min
+  epoch 8/10: loss 0.0194, val acc 0.9502, val macro-F1 0.9498, 16.6 min
+  epoch 9/10: loss 0.0180, val acc 0.9652, val macro-F1 0.9649, 16.5 min
+  epoch 10/10: loss 0.0178, val acc 0.9577, val macro-F1 0.9575, 16.6 min
+  best epoch 9 (val macro-F1 0.9649); testing it
+TEST (first 4 lines = test parts of the training datasets, the others = new datasets):
+  R1               625 images: acc 0.9904, macro-F1 0.9904, bal. acc 0.9904, precision 0.9843, recall 0.9968
+  R2             14275 images: acc 0.9908, macro-F1 0.9905, bal. acc 0.9909, precision 0.9941, recall 0.9902
+  R3              3760 images: acc 0.8814, macro-F1 0.8813, bal. acc 0.8818, precision 0.8979, recall 0.8723
+  R4              3230 images: acc 0.9817, macro-F1 0.9816, bal. acc 0.9817, precision 0.9840, recall 0.9823
+  S1               226 images: acc 0.9248, macro-F1 0.9235, bal. acc 0.9206, precision 0.8750, recall 1.0000
+  S2               399 images: acc 0.7318, macro-F1 0.7282, bal. acc 0.7409, precision 0.6276, recall 0.7834
+  S3              1633 images: acc 0.4660, macro-F1 0.4638, bal. acc 0.5869, precision 0.8564, recall 0.2865
+  ALT_WILDFIRE    2698 images: acc 0.9110, macro-F1 0.9050, bal. acc 0.8999, precision 0.9136, recall 0.8506
+  speed: 7.036 ms/image in batches of 32, 10.77 ms for one image; training 169.2 min
+Results in /content/results_multidataset/fold_ref_to_shift_vit_b16_finetuned_seed42
