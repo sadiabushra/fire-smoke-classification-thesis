@@ -1,0 +1,83 @@
+{
+  "data": "/content/upload",
+  "dataset": "",
+  "fold": "ref_to_shift",
+  "fusion": "concat",
+  "cnn": "densenet121",
+  "mixstyle": true,
+  "synthetic": "",
+  "synthetic_share": 0.25,
+  "branch_dropout": 0.2,
+  "freeze": false,
+  "epochs": 10,
+  "batch_size": 64,
+  "lr": 0.0001,
+  "seed": 1,
+  "augment": "standard",
+  "tag": "",
+  "out": "/content/results_multidataset",
+  "no_save": false,
+  "no_mixed_precision": false,
+  "quick": false,
+  "checkpoint_dir": "/content/drive/MyDrive/thesis_checkpoints",
+  "weights_dir": "",
+  "stop_after_epoch": 0,
+  "model": "hybrid-densenet121-concat",
+  "image_size": 224,
+  "device": "GPU (Tesla T4)",
+  "mixed_precision": true,
+  "tensorflow": "2.22.0",
+  "keras": "3.15.1",
+  "synthetic_added": 0,
+  "synthetic_test_images_removed": 0,
+  "images": {
+    "train": 97677,
+    "val": 21040
+  },
+  "test_images": {
+    "R1": 625,
+    "R2": 14275,
+    "R3": 3760,
+    "R4": 3230,
+    "S1": 226,
+    "S2": 399,
+    "S3": 1633,
+    "ALT_WILDFIRE": 2698
+  },
+  "train_images_per_dataset": {
+    "R1": [
+      2907,
+      0.0298
+    ],
+    "R2": [
+      62189,
+      0.6367
+    ],
+    "R3": [
+      17542,
+      0.1796
+    ],
+    "R4": [
+      15039,
+      0.154
+    ]
+  },
+  "val_images_per_dataset": {
+    "R1": [
+      622,
+      0.0296
+    ],
+    "R2": [
+      13431,
+      0.6384
+    ],
+    "R3": [
+      3760,
+      0.1787
+    ],
+    "R4": [
+      3227,
+      0.1534
+    ]
+  }
+}
